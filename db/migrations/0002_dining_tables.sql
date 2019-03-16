@@ -1,0 +1,7 @@
+CREATE TABLE dining_tables (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  venue_id INTEGER NOT NULL REFERENCES venues(id),
+  label TEXT NOT NULL,
+  seats INTEGER NOT NULL,
+  zone TEXT NOT NULL DEFAULT 'main'
+);
