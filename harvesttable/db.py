@@ -28,3 +28,17 @@ def connect(path: str = ":memory:") -> sqlite3.Connection:
 
 def _now() -> str:
     return datetime.datetime.now().replace(microsecond=0).isoformat()
+
+
+
+def add_venue(conn, name, address=None, opens="11:00", closes="23:00") -> int:
+    cur = conn.execute(
+        "INSERT INTO venues (name, address, opens, closes, created_at) VALUES (?, ?, ?, ?, ?)",
+        (name, address, opens, closes, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_venue(conn, venue_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM venues WHERE id = ?", (venue_id,)).fetchone()
+    return dict(row) if row else None
