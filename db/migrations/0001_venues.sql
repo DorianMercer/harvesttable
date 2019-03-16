@@ -1,0 +1,8 @@
+CREATE TABLE venues (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  address TEXT,
+  opens TEXT NOT NULL DEFAULT '11:00',
+  closes TEXT NOT NULL DEFAULT '23:00',
+  created_at TEXT NOT NULL
+);
