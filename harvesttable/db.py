@@ -42,3 +42,22 @@ def add_venue(conn, name, address=None, opens="11:00", closes="23:00") -> int:
 def get_venue(conn, venue_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM venues WHERE id = ?", (venue_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_table(conn, venue_id, label, seats, zone="main") -> int:
+    cur = conn.execute(
+        "INSERT INTO dining_tables (venue_id, label, seats, zone) VALUES (?, ?, ?, ?)",
+        (venue_id, label, seats, zone))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_table(conn, table_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM dining_tables WHERE id = ?", (table_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def tables(conn, venue_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM dining_tables WHERE venue_id = ? ORDER BY seats", (venue_id,))]
