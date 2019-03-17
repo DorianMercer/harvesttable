@@ -61,3 +61,17 @@ def get_table(conn, table_id) -> Optional[Dict]:
 def tables(conn, venue_id) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM dining_tables WHERE venue_id = ? ORDER BY seats", (venue_id,))]
+
+
+
+def add_guest(conn, name, email=None, phone=None, vip=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO guests (name, email, phone, vip, created_at) VALUES (?, ?, ?, ?, ?)",
+        (name, email, phone, vip, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_guest(conn, guest_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM guests WHERE id = ?", (guest_id,)).fetchone()
+    return dict(row) if row else None
