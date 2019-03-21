@@ -122,3 +122,9 @@ def waitlist(conn, venue_id) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM waitlist WHERE venue_id = ? AND status = 'waiting' ORDER BY added_at",
         (venue_id,))]
+
+
+
+def log_event(conn, kind, detail="") -> None:
+    conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
+    conn.commit()
