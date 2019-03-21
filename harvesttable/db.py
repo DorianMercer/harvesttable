@@ -107,3 +107,18 @@ def booked_table_ids(conn, venue_id, slot) -> List[int]:
 def set_reservation_status(conn, reservation_id, status) -> None:
     conn.execute("UPDATE reservations SET status = ? WHERE id = ?", (status, reservation_id))
     conn.commit()
+
+
+
+def add_to_waitlist(conn, venue_id, guest_id, party_size, slot) -> int:
+    cur = conn.execute(
+        "INSERT INTO waitlist (venue_id, guest_id, party_size, slot, added_at) VALUES (?, ?, ?, ?, ?)",
+        (venue_id, guest_id, party_size, slot, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def waitlist(conn, venue_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM waitlist WHERE venue_id = ? AND status = 'waiting' ORDER BY added_at",
+        (venue_id,))]
