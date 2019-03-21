@@ -18,7 +18,7 @@ def best_fit_table(conn, venue_id, party_size, slot):
     not already booked in this slot wins. Returns the table dict or None.
     """
     booked = set(db.booked_table_ids(conn, venue_id, slot))
-    for table in db.tables(conn, venue_id):
+    for table in db.tables(conn, venue_id):  # tables() returns seats ASC
         if table["id"] in booked:
             continue
         if table["seats"] >= party_size:
