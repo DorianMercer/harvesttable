@@ -1,0 +1,23 @@
+from harvesttable import db, services
+
+
+def check(c, m):
+    if not c:
+        raise SystemExit("FAIL: " + m)
+
+
+conn = db.connect()
+venue = db.add_venue(conn, "The Harvest Table")
+guest = db.add_guest(conn, "Dana Lane", "dana@guest.test")
+t2 = db.add_table(conn, venue, "T2", 2)
+t4 = db.add_table(conn, venue, "T4", 4)
+t6 = db.add_table(conn, venue, "T6", 6)
+
+resv, table = services.book(conn, venue, guest, 3, "2019-06-01T19:00")
+check(table["label"] == "T4", "best-fit picks the smallest table that seats the party")
+g2 = db.add_guest(conn, "Sam Reed")
+resv2, table2 = services.book(conn, venue, g2, 4, "2019-06-01T19:00")
+check(table2["label"] == "T6", "next party of 4 takes the free 6-top")
+check(len(db.reservations_in_slot(conn, venue, "2019-06-01T19:00")) == 2, "two reservations booked")
+
+print("all tests passed")
