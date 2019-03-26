@@ -75,3 +75,56 @@ def add_guest(conn, name, email=None, phone=None, vip=0) -> int:
 def get_guest(conn, guest_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM guests WHERE id = ?", (guest_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_reservation(conn, venue_id, guest_id, party_size, slot, table_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO reservations (venue_id, guest_id, table_id, party_size, slot, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)", (venue_id, guest_id, table_id, party_size, slot, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_reservation(conn, reservation_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM reservations WHERE id = ?", (reservation_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def reservations_in_slot(conn, venue_id, slot) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM reservations WHERE venue_id = ? AND slot = ? AND status != 'cancelled'",
+        (venue_id, slot))]
+
+
+def booked_table_ids(conn, venue_id, slot) -> List[int]:
+    rows = conn.execute(
+        "SELECT table_id FROM reservations WHERE venue_id = ? AND slot = ? AND table_id IS NOT NULL "
+        "AND status != 'cancelled'", (venue_id, slot))
+    return [r["table_id"] for r in rows]
+
+
+def set_reservation_status(conn, reservation_id, status) -> None:
+    conn.execute("UPDATE reservations SET status = ? WHERE id = ?", (status, reservation_id))
+    conn.commit()
+
+
+
+def add_to_waitlist(conn, venue_id, guest_id, party_size, slot) -> int:
+    cur = conn.execute(
+        "INSERT INTO waitlist (venue_id, guest_id, party_size, slot, added_at) VALUES (?, ?, ?, ?, ?)",
+        (venue_id, guest_id, party_size, slot, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def waitlist(conn, venue_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM waitlist WHERE venue_id = ? AND status = 'waiting' ORDER BY added_at",
+        (venue_id,))]
+
+
+
+def log_event(conn, kind, detail="") -> None:
+    conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
+    conn.commit()
