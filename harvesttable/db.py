@@ -128,3 +128,32 @@ def waitlist(conn, venue_id) -> List[Dict]:
 def log_event(conn, kind, detail="") -> None:
     conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
     conn.commit()
+
+
+
+def add_category(conn, venue_id, name, sort=0) -> int:
+    cur = conn.execute("INSERT INTO menu_categories (venue_id, name, sort) VALUES (?, ?, ?)",
+                       (venue_id, name, sort))
+    conn.commit()
+    return cur.lastrowid
+
+
+def add_menu_item(conn, category_id, name, price_cents, prep_minutes=10, veg=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO menu_items (category_id, name, price_cents, prep_minutes, veg) VALUES (?, ?, ?, ?, ?)",
+        (category_id, name, price_cents, prep_minutes, veg))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_menu_item(conn, item_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM menu_items WHERE id = ?", (item_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def menu(conn, venue_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT mi.*, mc.name AS category FROM menu_items mi "
+        "JOIN menu_categories mc ON mi.category_id = mc.id WHERE mc.venue_id = ? "
+        "ORDER BY mc.sort, mi.name", (venue_id,))
+    return [dict(r) for r in rows]
