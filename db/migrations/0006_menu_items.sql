@@ -1,0 +1,9 @@
+CREATE TABLE menu_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category_id INTEGER NOT NULL REFERENCES menu_categories(id),
+  name TEXT NOT NULL,
+  price_cents INTEGER NOT NULL,
+  prep_minutes INTEGER NOT NULL DEFAULT 10,
+  veg INTEGER NOT NULL DEFAULT 0,
+  available INTEGER NOT NULL DEFAULT 1
+);
