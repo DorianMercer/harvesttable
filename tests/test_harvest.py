@@ -28,4 +28,9 @@ except services.NoTableError:
     pass
 check(len(db.waitlist(conn, venue)) == 1, "party added to the waitlist")
 
+cat = db.add_category(conn, venue, "Mains", 1)
+soup = db.add_menu_item(conn, cat, "Pumpkin soup", 900, prep_minutes=8, veg=1)
+steak = db.add_menu_item(conn, cat, "Ribeye steak", 2800, prep_minutes=20)
+check(len(db.menu(conn, venue)) == 2, "menu lists items")
+
 print("all tests passed")
