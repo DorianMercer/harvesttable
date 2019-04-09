@@ -20,4 +20,12 @@ resv2, table2 = services.book(conn, venue, g2, 4, "2019-06-01T19:00")
 check(table2["label"] == "T6", "next party of 4 takes the free 6-top")
 check(len(db.reservations_in_slot(conn, venue, "2019-06-01T19:00")) == 2, "two reservations booked")
 
+g3 = db.add_guest(conn, "Pat Vale")
+try:
+    services.book(conn, venue, g3, 5, "2019-06-01T19:00")
+    check(False, "no free table seats 5 -> should waitlist")
+except services.NoTableError:
+    pass
+check(len(db.waitlist(conn, venue)) == 1, "party added to the waitlist")
+
 print("all tests passed")
