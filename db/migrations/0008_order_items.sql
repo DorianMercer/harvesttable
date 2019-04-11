@@ -1,0 +1,7 @@
+CREATE TABLE order_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
+  qty INTEGER NOT NULL DEFAULT 1,
+  notes TEXT
+);
