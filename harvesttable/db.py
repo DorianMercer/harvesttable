@@ -157,3 +157,63 @@ def menu(conn, venue_id) -> List[Dict]:
         "JOIN menu_categories mc ON mi.category_id = mc.id WHERE mc.venue_id = ? "
         "ORDER BY mc.sort, mi.name", (venue_id,))
     return [dict(r) for r in rows]
+
+
+
+def open_order(conn, venue_id, reservation_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO orders (reservation_id, venue_id, opened_at) VALUES (?, ?, ?)",
+        (reservation_id, venue_id, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_order(conn, order_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def add_order_item(conn, order_id, menu_item_id, qty=1, notes=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO order_items (order_id, menu_item_id, qty, notes) VALUES (?, ?, ?, ?)",
+        (order_id, menu_item_id, qty, notes))
+    conn.commit()
+    return cur.lastrowid
+
+
+def order_items(conn, order_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT oi.*, mi.name, mi.price_cents, mi.prep_minutes FROM order_items oi "
+        "JOIN menu_items mi ON oi.menu_item_id = mi.id WHERE oi.order_id = ?", (order_id,))
+    return [dict(r) for r in rows]
+
+
+def order_total_cents(conn, order_id) -> int:
+    row = conn.execute(
+        "SELECT COALESCE(SUM(mi.price_cents * oi.qty), 0) AS total FROM order_items oi "
+        "JOIN menu_items mi ON oi.menu_item_id = mi.id WHERE oi.order_id = ?", (order_id,)).fetchone()
+    return int(row["total"])
+
+
+def set_order_status(conn, order_id, status) -> None:
+    conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order_id))
+    conn.commit()
+
+
+
+def add_ticket(conn, order_id, station, prep_minutes) -> int:
+    cur = conn.execute(
+        "INSERT INTO tickets (order_id, station, prep_minutes, at) VALUES (?, ?, ?, ?)",
+        (order_id, station, prep_minutes, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def queued_tickets(conn) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM tickets WHERE status = 'queued' ORDER BY prep_minutes DESC, id")]
+
+
+def bump_ticket(conn, ticket_id, status) -> None:
+    conn.execute("UPDATE tickets SET status = ? WHERE id = ?", (status, ticket_id))
+    conn.commit()

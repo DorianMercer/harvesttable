@@ -35,3 +35,21 @@ def book(conn, venue_id, guest_id, party_size, slot):
     resv = db.add_reservation(conn, venue_id, guest_id, party_size, slot, table["id"])
     db.log_event(conn, "reservation.booked", "table %s" % table["label"])
     return resv, table
+
+
+
+def start_order(conn, reservation_id):
+    resv = db.get_reservation(conn, reservation_id)
+    if not resv:
+        raise ValueError("unknown reservation")
+    return db.open_order(conn, resv["venue_id"], reservation_id)
+
+
+def add_to_order(conn, order_id, menu_item_id, qty=1, notes=None):
+    item = db.get_menu_item(conn, menu_item_id)
+    if not item or not item["available"]:
+        raise ValueError("item unavailable")
+    line = db.add_order_item(conn, order_id, menu_item_id, qty, notes)
+    station = "cold" if item["veg"] else "hot"
+    db.add_ticket(conn, order_id, station, item["prep_minutes"])
+    return line

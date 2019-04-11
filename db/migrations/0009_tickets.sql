@@ -1,0 +1,8 @@
+CREATE TABLE tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  station TEXT NOT NULL DEFAULT 'hot',
+  status TEXT NOT NULL DEFAULT 'queued',
+  prep_minutes INTEGER NOT NULL DEFAULT 10,
+  at TEXT NOT NULL
+);
