@@ -33,4 +33,11 @@ soup = db.add_menu_item(conn, cat, "Pumpkin soup", 900, prep_minutes=8, veg=1)
 steak = db.add_menu_item(conn, cat, "Ribeye steak", 2800, prep_minutes=20)
 check(len(db.menu(conn, venue)) == 2, "menu lists items")
 
+order = services.start_order(conn, resv)
+services.add_to_order(conn, order, soup, qty=2)
+services.add_to_order(conn, order, steak, qty=1)
+check(db.order_total_cents(conn, order) == 900 * 2 + 2800, "order total sums line items")
+check(len(db.queued_tickets(conn)) == 2, "kitchen tickets queued")
+check(db.queued_tickets(conn)[0]["prep_minutes"] == 20, "longest prep ticket first")
+
 print("all tests passed")
