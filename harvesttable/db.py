@@ -198,3 +198,22 @@ def order_total_cents(conn, order_id) -> int:
 def set_order_status(conn, order_id, status) -> None:
     conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order_id))
     conn.commit()
+
+
+
+def add_ticket(conn, order_id, station, prep_minutes) -> int:
+    cur = conn.execute(
+        "INSERT INTO tickets (order_id, station, prep_minutes, at) VALUES (?, ?, ?, ?)",
+        (order_id, station, prep_minutes, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def queued_tickets(conn) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM tickets WHERE status = 'queued' ORDER BY prep_minutes DESC, id")]
+
+
+def bump_ticket(conn, ticket_id, status) -> None:
+    conn.execute("UPDATE tickets SET status = ? WHERE id = ?", (status, ticket_id))
+    conn.commit()
