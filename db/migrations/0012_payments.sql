@@ -1,0 +1,8 @@
+CREATE TABLE payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  amount_cents INTEGER NOT NULL,
+  tip_cents INTEGER NOT NULL DEFAULT 0,
+  method TEXT NOT NULL DEFAULT 'card',
+  at TEXT NOT NULL
+);
