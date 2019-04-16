@@ -40,4 +40,13 @@ check(db.order_total_cents(conn, order) == 900 * 2 + 2800, "order total sums lin
 check(len(db.queued_tickets(conn)) == 2, "kitchen tickets queued")
 check(db.queued_tickets(conn)[0]["prep_minutes"] == 20, "longest prep ticket first")
 
+tk = db.queued_tickets(conn)[0]["id"]
+services.bump(conn, tk, "cooking")
+services.bump(conn, tk, "ready")
+try:
+    services.bump(conn, tk, "queued")
+    check(False, "ticket cannot move backwards")
+except services.TransitionError:
+    pass
+
 print("all tests passed")
