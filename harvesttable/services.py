@@ -53,3 +53,20 @@ def add_to_order(conn, order_id, menu_item_id, qty=1, notes=None):
     station = "cold" if item["veg"] else "hot"
     db.add_ticket(conn, order_id, station, item["prep_minutes"])
     return line
+
+
+
+TICKET_FLOW = ["queued", "cooking", "ready", "served"]
+
+
+def bump(conn, ticket_id, to_status):
+    ticket = conn.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
+    if not ticket:
+        raise ValueError("unknown ticket")
+    if to_status not in TICKET_FLOW:
+        raise TransitionError("unknown ticket status: %s" % to_status)
+    cur = TICKET_FLOW.index(ticket["status"])
+    if TICKET_FLOW.index(to_status) <= cur:
+        raise TransitionError("cannot move ticket %s -> %s" % (ticket["status"], to_status))
+    db.bump_ticket(conn, ticket_id, to_status)
+    return to_status
