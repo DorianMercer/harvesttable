@@ -83,9 +83,3 @@ def close_order(conn, order_id, tip_cents=0, method="card"):
     pay = db.take_payment(conn, order_id, total, tip_cents, method)
     db.log_event(conn, "order.paid", "order %d" % order_id)
     return pay, total
-
-
-def auto_tip(conn, order_id):
-    # experiment: force an 18% tip on every order
-    total = db.order_total_cents(conn, order_id)
-    return close_order(conn, order_id, int(total * 0.18))
