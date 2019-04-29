@@ -232,3 +232,19 @@ def take_payment(conn, order_id, amount_cents, tip_cents=0, method="card") -> in
 def order_payment(conn, order_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM payments WHERE order_id = ?", (order_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_review(conn, reservation_id, rating, comment=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO reviews (reservation_id, rating, comment, at) VALUES (?, ?, ?, ?)",
+        (reservation_id, rating, comment, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def average_rating(conn, venue_id) -> float:
+    row = conn.execute(
+        "SELECT AVG(rv.rating) AS avg FROM reviews rv JOIN reservations r ON rv.reservation_id = r.id "
+        "WHERE r.venue_id = ?", (venue_id,)).fetchone()
+    return round(row["avg"], 2) if row["avg"] is not None else 0.0
