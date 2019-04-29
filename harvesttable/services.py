@@ -70,3 +70,16 @@ def bump(conn, ticket_id, to_status):
         raise TransitionError("cannot move ticket %s -> %s" % (ticket["status"], to_status))
     db.bump_ticket(conn, ticket_id, to_status)
     return to_status
+
+
+
+def close_order(conn, order_id, tip_cents=0, method="card"):
+    order = db.get_order(conn, order_id)
+    if not order:
+        raise ValueError("unknown order")
+    if order["status"] == "paid":
+        raise TransitionError("order already paid")
+    total = db.order_total_cents(conn, order_id)
+    pay = db.take_payment(conn, order_id, total, tip_cents, method)
+    db.log_event(conn, "order.paid", "order %d" % order_id)
+    return pay, total

@@ -217,3 +217,18 @@ def queued_tickets(conn) -> List[Dict]:
 def bump_ticket(conn, ticket_id, status) -> None:
     conn.execute("UPDATE tickets SET status = ? WHERE id = ?", (status, ticket_id))
     conn.commit()
+
+
+
+def take_payment(conn, order_id, amount_cents, tip_cents=0, method="card") -> int:
+    cur = conn.execute(
+        "INSERT INTO payments (order_id, amount_cents, tip_cents, method, at) VALUES (?, ?, ?, ?, ?)",
+        (order_id, amount_cents, tip_cents, method, _now()))
+    conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
+    conn.commit()
+    return cur.lastrowid
+
+
+def order_payment(conn, order_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM payments WHERE order_id = ?", (order_id,)).fetchone()
+    return dict(row) if row else None
