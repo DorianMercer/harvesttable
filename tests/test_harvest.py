@@ -49,4 +49,9 @@ try:
 except services.TransitionError:
     pass
 
+pay, total = services.close_order(conn, order, tip_cents=500)
+check(total == 900 * 2 + 2800, "billed total")
+check(db.get_order(conn, order)["status"] == "paid", "order marked paid")
+check(db.order_payment(conn, order)["tip_cents"] == 500, "tip recorded")
+
 print("all tests passed")
