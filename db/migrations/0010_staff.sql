@@ -1,0 +1,6 @@
+CREATE TABLE staff (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  venue_id INTEGER NOT NULL REFERENCES venues(id),
+  name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'server'
+);

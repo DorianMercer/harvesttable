@@ -1,0 +1,7 @@
+CREATE TABLE shifts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  staff_id INTEGER NOT NULL REFERENCES staff(id),
+  day TEXT NOT NULL,
+  starts TEXT NOT NULL,
+  ends TEXT NOT NULL
+);

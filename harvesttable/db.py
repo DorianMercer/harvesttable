@@ -248,3 +248,18 @@ def average_rating(conn, venue_id) -> float:
         "SELECT AVG(rv.rating) AS avg FROM reviews rv JOIN reservations r ON rv.reservation_id = r.id "
         "WHERE r.venue_id = ?", (venue_id,)).fetchone()
     return round(row["avg"], 2) if row["avg"] is not None else 0.0
+
+
+
+def add_staff(conn, venue_id, name, role="server") -> int:
+    cur = conn.execute("INSERT INTO staff (venue_id, name, role) VALUES (?, ?, ?)",
+                       (venue_id, name, role))
+    conn.commit()
+    return cur.lastrowid
+
+
+def add_shift(conn, staff_id, day, starts, ends) -> int:
+    cur = conn.execute("INSERT INTO shifts (staff_id, day, starts, ends) VALUES (?, ?, ?, ?)",
+                       (staff_id, day, starts, ends))
+    conn.commit()
+    return cur.lastrowid
