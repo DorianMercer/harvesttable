@@ -263,3 +263,15 @@ def add_shift(conn, staff_id, day, starts, ends) -> int:
                        (staff_id, day, starts, ends))
     conn.commit()
     return cur.lastrowid
+
+
+
+def stats(conn, venue_id) -> Dict:
+    def one(sql, params):
+        return conn.execute(sql, params).fetchone()[0]
+    return {
+        "reservations": one("SELECT COUNT(*) FROM reservations WHERE venue_id = ?", (venue_id,)),
+        "covers": one("SELECT COALESCE(SUM(party_size),0) FROM reservations WHERE venue_id = ? AND status != 'cancelled'", (venue_id,)),
+        "open_orders": one("SELECT COUNT(*) FROM orders WHERE venue_id = ? AND status = 'open'", (venue_id,)),
+        "waiting": one("SELECT COUNT(*) FROM waitlist WHERE venue_id = ? AND status = 'waiting'", (venue_id,)),
+    }
