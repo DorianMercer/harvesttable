@@ -54,4 +54,9 @@ check(total == 900 * 2 + 2800, "billed total")
 check(db.get_order(conn, order)["status"] == "paid", "order marked paid")
 check(db.order_payment(conn, order)["tip_cents"] == 500, "tip recorded")
 
+db.add_review(conn, resv, 5, "Lovely meal")
+check(db.average_rating(conn, venue) == 5.0, "average rating")
+st = db.stats(conn, venue)
+check(st["reservations"] >= 1, "stats reservations")
+
 print("all tests passed")
