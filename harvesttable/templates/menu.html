@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Menu</h1>
+<div class="panel"><table class="data">
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{% if i.veg %}<span class="veg">VEG</span>{% endif %}</td><td class="right price">${{ '%.2f'|format(i.price_cents/100) }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
