@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harvesttable</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="layout">
+<aside class="sidebar"><div class="brand">harvest<span>table</span></div>
+<a href="/">Floor</a><a href="/reservations">Reservations</a><a href="/kitchen">Kitchen</a><a href="/menu">Menu</a></aside>
+<div class="main"><div class="topbar"><div>The Harvest Table &middot; Sat dinner</div><div class="me"><span class="avatar">HM</span></div></div>
+<div class="content">{% block content %}{% endblock %}</div></div></div></body></html>

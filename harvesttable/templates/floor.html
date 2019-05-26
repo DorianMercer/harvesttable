@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Floor</h1>
+<div class="kpi-grid">
+<div class="kpi k-clay"><span class="ico">&#127869;</span><div><div class="label">Reservations</div><div class="value">{{ stats.reservations }}</div></div></div>
+<div class="kpi k-olive"><span class="ico">&#128101;</span><div><div class="label">Covers</div><div class="value">{{ stats.covers }}</div></div></div>
+<div class="kpi k-gold"><span class="ico">&#129362;</span><div><div class="label">Open orders</div><div class="value">{{ stats.open_orders }}</div></div></div>
+<div class="kpi k-rose"><span class="ico">&#9203;</span><div><div class="label">Waiting</div><div class="value">{{ stats.waiting }}</div></div></div>
+</div>
+<div class="panel"><h2>Tables</h2><div class="floor">
+{% for t in tables %}<div class="table-card free"><div class="lbl">{{ t.label }}</div><div class="seats">{{ t.seats }} seats</div><div class="st">free</div></div>{% endfor %}
+</div></div>
+{% endblock %}
