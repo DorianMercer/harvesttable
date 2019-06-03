@@ -9,3 +9,7 @@ def with_tax(subtotal_cents):
 
 def suggested_service(subtotal_cents):
     return int(round(subtotal_cents * SERVICE_RATE))
+
+
+def grand_total(subtotal_cents, tip_cents=0):
+    return with_tax(subtotal_cents) + tip_cents
