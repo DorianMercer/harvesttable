@@ -12,3 +12,8 @@ def open_slots(conn, venue_id, party_size, day):
         if any(t["seats"] >= party_size and t["id"] not in booked for t in db.tables(conn, venue_id)):
             out.append(hhmm)
     return out
+
+
+def next_open(conn, venue_id, party_size, day):
+    slots = open_slots(conn, venue_id, party_size, day)
+    return slots[0] if slots else None
